@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<title>交互短剧 · 背单词</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 顶部标题栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <h1 class="brand-title" id="gameTitle">加载中…</h1>
+      <p class="brand-sub" id="gameSubtitle"></p>
+    </div>
+    <div class="topbar-actions">
+      <button class="tree-btn" id="storyBtn" type="button" aria-label="换个故事" title="换个故事">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5 A 2.5 2.5 0 0 1 6.5 17 H 20"></path>
+          <path d="M6.5 2 H 20 V 20 H 6.5 A 2.5 2.5 0 0 0 4 22.5 V 4.5 A 2.5 2.5 0 0 1 6.5 2 Z"></path>
+        </svg>
+        <span class="tree-btn-text">故事</span>
+      </button>
+      <button class="tree-btn" id="treeBtn" type="button" aria-label="查看结局剧情树" title="结局剧情树">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="5" r="2.4"></circle>
+          <circle cx="5" cy="19" r="2.4"></circle>
+          <circle cx="19" cy="19" r="2.4"></circle>
+          <path d="M12 7.4 V 12"></path>
+          <path d="M5 16.8 V 13.5 H 12"></path>
+          <path d="M19 16.8 V 13.5 H 12"></path>
+        </svg>
+        <span class="tree-btn-text">结局树</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 播放器区域 -->
+  <main class="stage-wrap">
+    <section class="stage" id="stage">
+      <div class="scene-media" id="sceneMedia"></div>
+      <div class="scene-mask"></div>
+      <div class="subtitle" id="subtitle" hidden></div>
+
+      <!-- 剧情走向选择 -->
+      <div class="choices" id="choices" hidden></div>
+
+      <!-- 拼写任务 -->
+      <div class="spell" id="spell" hidden>
+        <p class="spell-hint" id="spellHint"></p>
+        <div class="spell-row">
+          <input id="spellInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="在这里输入单词…">
+          <button class="spell-submit" id="spellSubmit" type="button">提交</button>
+        </div>
+        <p class="spell-feedback" id="spellFeedback"></p>
+      </div>
+    </section>
+    <p class="stage-tip" id="stageTip">点击画面可跳过字幕</p>
+  </main>
+
+  <!-- 生词释义弹窗：选择剧情走向后弹出，轻触任意处后消失并翻页 -->
+  <div class="word-popup" id="wordPopup" hidden>
+    <div class="word-popup-inner">
+      <p class="popup-tag">生词卡 · 凭印象记住它</p>
+      <div class="word-list" id="wordList"></div>
+      <p class="popup-continue">轻触任意处，继续剧情</p>
+    </div>
+  </div>
+
+  <!-- 结局达成面板 -->
+  <div class="ending-panel" id="endingPanel" hidden>
+    <div class="ending-card">
+      <p class="ending-tag" id="endingTag">结局</p>
+      <h2 class="ending-title" id="endingTitle"></h2>
+      <p class="ending-desc" id="endingDesc"></p>
+      <div class="ending-actions">
+        <button class="btn ghost" id="btnStories" type="button">换个故事</button>
+        <button class="btn ghost" id="btnTree" type="button">查看剧情树</button>
+        <button class="btn primary" id="btnRestart" type="button">再玩一次</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 选择故事 -->
+  <div class="picker-modal" id="storyPicker" hidden>
+    <div class="picker-inner">
+      <div class="picker-head">
+        <h2>选择一个故事</h2>
+        <p class="picker-sub">每个故事都有独立的结局进度，可随时切换</p>
+      </div>
+      <div class="picker-list" id="storyList"></div>
+    </div>
+  </div>
+
+  <!-- 结局剧情树 -->
+  <div class="tree-modal" id="treeModal" hidden>
+    <div class="tree-modal-inner">
+      <div class="tree-head">
+        <h2>结局剧情树</h2>
+        <button class="close-btn" id="closeTree" type="button" aria-label="关闭">&#10005;</button>
+      </div>
+      <p class="collect-banner" id="collectBanner" hidden>&#10022; 全部结局已集齐 &#10022;</p>
+      <button class="word-archive-btn" id="wordArchiveBtn" type="button" hidden></button>
+      <div class="tree-legend" id="treeLegend">
+        <span><i class="lg-visited"></i>本次走过的路径</span>
+        <span><i></i>未到达的分支</span>
+        <span><i class="lg-locked"></i>未解锁的结局</span>
+      </div>
+      <div class="tree-canvas" id="treeCanvas"></div>
+      <p class="tree-note">金色为本次游玩路径 · 点击已解锁的结局卡片可回放</p>
+    </div>
+  </div>
+
+  <!-- 本作全部单词（集齐全部结局后解锁） -->
+  <div class="word-book" id="wordBook" hidden>
+    <div class="word-book-inner">
+      <div class="tree-head">
+        <h2>本作全部单词</h2>
+        <button class="close-btn" id="closeWordBook" type="button" aria-label="关闭">&#10005;</button>
+      </div>
+      <p class="word-book-sub">&#10022; 你集齐了全部结局，解锁了本作完整词库 &#10022;</p>
+      <div class="word-book-list" id="wordBookList"></div>
+    </div>
+  </div>
+
+<script src="script.js"></script>
+</body>
+</html>
